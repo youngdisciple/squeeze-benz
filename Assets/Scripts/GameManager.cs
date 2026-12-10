@@ -7,6 +7,7 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
     public bool IsPaused { get; private set; }
+    public bool IsPractice { get; private set; }
     public bool IsRunning => runActive && !IsPaused;
     public int StageIndex { get; private set; }
     public float MinimumSpeed { get; private set; } = 50f;
@@ -61,12 +62,15 @@ public class GameManager : MonoBehaviour
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         Time.timeScale = 1;
-        runActive = scene.name == "GameScene";
+        IsPractice = scene.name == "TutorialScene";
+        runActive = scene.name == "GameScene" || IsPractice;
+        if (!IsPractice) TutorialController.ResetLessons();
         IsPaused = false;
         StageIndex = 0;
         MinimumSpeed = 50;
         PoliceStatus = "No patrol";
         IsChasing = false;
+        noticeUntil = 0;
     }
 
     void Update()
@@ -79,6 +83,14 @@ public class GameManager : MonoBehaviour
         if (!runActive) return;
         IsPaused = !IsPaused;
         Time.timeScale = IsPaused ? 0 : 1;
+    }
+
+    public void StopPracticeAttempt()
+    {
+        if (!IsPractice) return;
+        runActive = false;
+        IsPaused = false;
+        Time.timeScale = 0;
     }
 
     public void SetStage(int stage, float minimum)
@@ -104,9 +116,17 @@ public class GameManager : MonoBehaviour
     public void Crash()
     {
         if (!IsRunning) return;
-            ScoreManager score = ScoreManager.Instance;
+        if (IsPractice)
+        {
+            StopPracticeAttempt();
+            Crashed?.Invoke();
+            TutorialController.Instance.HandleCrash();
+            return;
+        }
+
+        ScoreManager score = ScoreManager.Instance;
         if (score != null) score.SampleDistance();
-            runActive = false; // Prevent a second crash from paying again.
+        runActive = false; // Prevent a second crash from paying again.
         if (score != null)
         {
             FinalScore = score.Score;
@@ -174,10 +194,15 @@ public class GameManager : MonoBehaviour
     }
     public void ApplySelectedCar(CarController player)
     {
-        CarProfile car = cars[SelectedCar];
+        ApplyCar(player, SelectedCar, upgraded[SelectedCar]);
+    }
+
+    public void ApplyCar(CarController player, int index, bool applyUpgrade)
+    {
+        CarProfile car = cars[index];
         float acceleration = (3 + car.acceleration * 1.5f) *
-        (upgraded[SelectedCar] ? 1.2f : 1);
+            (applyUpgrade ? 1.2f : 1);
         player.Configure(110 + car.speed * 24, acceleration,
-        car.handling, 6 + car.braking * 2, 2 + car.traction * 1.1f);
+            car.handling, 6 + car.braking * 2, 2 + car.traction * 1.1f);
     }
 }

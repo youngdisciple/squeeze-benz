@@ -20,5 +20,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/GarageScene.unity
     guid: 151f3349e7d30763e9b6ec82cb594195
+  - enabled: 1
+    path: Assets/Scenes/TutorialScene.unity
+    guid: 04fedac91f94eb2a8aa517215870ac99
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

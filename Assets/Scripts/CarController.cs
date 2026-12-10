@@ -17,7 +17,9 @@ public class CarController : MonoBehaviour
 
     void Start()
     {
-        GameManager.Instance.ApplySelectedCar(this);
+        GameManager game = GameManager.Instance;
+        if (game.IsPractice) game.ApplyCar(this, 0, false);
+        else game.ApplySelectedCar(this);
     }
 
     void Awake()
