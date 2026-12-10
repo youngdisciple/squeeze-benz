@@ -21,6 +21,9 @@ public class GameManager : MonoBehaviour
     bool runActive;
     string notice;
     float noticeUntil;
+    string rewardMessage;
+    float rewardUntil;
+    public string RewardMessage => Time.time < rewardUntil ? rewardMessage : "";
 
     // Result - session properties
     public int FinalScore { get; private set; }
@@ -71,6 +74,7 @@ public class GameManager : MonoBehaviour
         PoliceStatus = "No patrol";
         IsChasing = false;
         noticeUntil = 0;
+        rewardUntil = 0;
     }
 
     void Update()
@@ -109,7 +113,8 @@ public class GameManager : MonoBehaviour
 
     public void RewardNotice(string text)
     {
-        Notify(text);
+        rewardMessage = text;
+        rewardUntil = Time.time + 3f;
         BonusAwarded?.Invoke();
     }
 
