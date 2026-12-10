@@ -9,22 +9,23 @@ public class GameAudio : MonoBehaviour
 
     GameManager game;
     CarController player;
+    bool enginePaused, sirenPaused;
     float nextHorn;
 
     void Start()
     {
-        game = GameManager.Instance;
+        game = GetComponent<GameManager>();
+
+        if (game == null || game != GameManager.Instance)
+        {
+            enabled = false;
+            return;
+        }
 
         game.Crashed += PlayImpact;
         game.BonusAwarded += PlayReward;
-
         SceneManager.sceneLoaded += SceneChanged;
 
-        FindPlayer();
-    }
-
-    void SceneChanged(Scene scene, LoadSceneMode mode)
-    {
         FindPlayer();
     }
 
@@ -33,54 +34,98 @@ public class GameAudio : MonoBehaviour
         player = FindAnyObjectByType<CarController>();
     }
 
-    void Update()
+    void SceneChanged(Scene scene, LoadSceneMode mode)
     {
-        bool active = game.IsRunning && player != null;
+        engine.Stop();
+        siren.Stop();
 
-        SetLoop(engine, active);
-        SetLoop(siren, active && game.IsChasing);
+        enginePaused = sirenPaused = false;
+        nextHorn = 0f;
 
-        if (!active) return;
-
-        engine.pitch = 0.7f + player.SpeedKph / 120;
-
-        if (Input.GetKeyDown(KeyCode.H) && Time.time >= nextHorn)
-        {
-            if (horn != null)
-                effects.PlayOneShot(horn);
-
-            nextHorn = Time.time + 0.4f;
-        }
+        FindPlayer();
     }
 
-    void SetLoop(AudioSource source, bool active)
+    void Update()
     {
-        if (active && !source.isPlaying && source.clip != null)
+        bool driving = game.IsRunning && player != null;
+        bool paused = game.IsPaused && player != null;
+
+        if (driving)
+        {
+            float speed = Mathf.InverseLerp(
+                0f, 200f, player.SpeedKph);
+
+            float pitch = Mathf.Lerp(
+                0.80f, 1.55f, speed) + player.Throttle * 0.10f;
+
+            float volume = Mathf.Lerp(
+                0.18f, 0.36f, speed);
+
+            engine.pitch = Mathf.MoveTowards(
+                engine.pitch, pitch, 2.5f * Time.deltaTime);
+
+            engine.volume = Mathf.MoveTowards(
+                engine.volume, volume, Time.deltaTime);
+        }
+
+        UpdateLoop(engine, driving, paused, ref enginePaused);
+
+        UpdateLoop(siren, driving && game.IsChasing,
+            paused, ref sirenPaused);
+
+        if (paused) effects.Stop();
+
+        if (!driving || !Input.GetKeyDown(KeyCode.H)
+            || Time.time < nextHorn) return;
+
+        nextHorn = Time.time + 0.4f;
+        effects.PlayOneShot(horn, 0.45f);
+    }
+
+    static void UpdateLoop(AudioSource source,
+        bool shouldPlay, bool paused, ref bool pausedByGame)
+    {
+        if (paused)
+        {
+            if (source.isPlaying)
+            {
+                source.Pause();
+                pausedByGame = true;
+            }
+
+            return;
+        }
+
+        if (!shouldPlay)
+        {
+            if (source.isPlaying || pausedByGame)
+                source.Stop();
+        }
+        else if (pausedByGame)
+            source.UnPause();
+        else if (!source.isPlaying)
             source.Play();
 
-        if (!active && source.isPlaying)
-            source.Stop();
+        pausedByGame = false;
     }
 
     void PlayImpact()
     {
-        if (impact != null)
-            effects.PlayOneShot(impact);
+        effects.PlayOneShot(impact, 0.80f);
     }
 
     void PlayReward()
     {
-        if (reward != null)
-            effects.PlayOneShot(reward);
+        effects.PlayOneShot(reward, 0.50f);
     }
 
     void OnDestroy()
     {
+        SceneManager.sceneLoaded -= SceneChanged;
+
         if (game == null) return;
 
         game.Crashed -= PlayImpact;
         game.BonusAwarded -= PlayReward;
-
-        SceneManager.sceneLoaded -= SceneChanged;
     }
 }

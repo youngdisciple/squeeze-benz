@@ -715,6 +715,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NearMissDetector
   player: {fileID: 7310245581930001004}
   traffic: {fileID: 247603452}
+  practiceCars: []
 --- !u!114 &521853909
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1698,65 +1699,6 @@ MonoBehaviour:
   statusText: {fileID: 1199730962}
   noticeText: {fileID: 1323095729}
   pausePanel: {fileID: 465618025}
---- !u!1 &1477233779
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1477233781}
-  - component: {fileID: 1477233780}
-  m_Layer: 0
-  m_Name: GameManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1477233780
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1477233779}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 19baedc58aa8827d29bbf0e49964fcac, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  cars:
-  - name: Rustbucket
-    price: 0
-    speed: 4
-    acceleration: 4
-    handling: 1
-    braking: 2
-    traction: 2
-  - name: Bodega
-    price: 180
-    speed: 2
-    acceleration: 2
-    handling: 5
-    braking: 2
-    traction: 2
---- !u!4 &1477233781
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1477233779}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.3517, y: 0, z: -9.40991}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1567926603
 GameObject:
   m_ObjectHideFlags: 0
@@ -2327,7 +2269,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 288651683146053584, guid: d4b14eace7f9ade3fba3998bc15863f3, type: 3}
       propertyPath: onEscape.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value:
+      value: 
       objectReference: {fileID: 521853909}
     - target: {fileID: 288651683146053584, guid: d4b14eace7f9ade3fba3998bc15863f3, type: 3}
       propertyPath: onEscape.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
@@ -3087,4 +3029,3 @@ SceneRoots:
   - {fileID: 1403167554}
   - {fileID: 1567926606}
   - {fileID: 557830993}
-  - {fileID: 1477233781}
