@@ -21,6 +21,10 @@ public class PoliceController : MonoBehaviour
     [SerializeField] private float laneChangeSpeed = 6f;
 
     public PoliceState State { get; private set; }
+    public float SpeedLimitKph => speedLimit;
+    public float LeadMetres { get; private set; }
+    public float EscapeElapsed => escapeTimer;
+    public float EscapeSeconds => escapeSeconds;
 
     private Rigidbody body;
     private BoxCollider hitbox;
@@ -43,6 +47,7 @@ public class PoliceController : MonoBehaviour
         if (game == null || !game.IsRunning || player == null || player.Body == null) return;
 
         float gap = player.Body.position.z - body.position.z;
+        LeadMetres = gap;
         float distance = Vector3.Distance(player.Body.position, body.position);
 
         if (State == PoliceState.Patrol)
