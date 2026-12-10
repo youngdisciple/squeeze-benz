@@ -68,7 +68,7 @@ public class PoliceController : MonoBehaviour
     {
         State = PoliceState.Escaped;
         resetTimer = 16f;
-        game.RewardNotice("Police escaped");
+        game.Notify("Police escaped");
         onEscape.Invoke();
     }
 

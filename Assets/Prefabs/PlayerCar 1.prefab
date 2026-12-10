@@ -768,6 +768,7 @@ GameObject:
   - component: {fileID: 2498275883591435993}
   - component: {fileID: 2589428779798988271}
   - component: {fileID: 7846237993686557619}
+  - component: {fileID: 3343172895715941105}
   m_Layer: 0
   m_Name: PlayerCar 1
   m_TagString: Player
@@ -882,3 +883,19 @@ MonoBehaviour:
   brakeLights:
   - {fileID: 192207166342671578}
   - {fileID: 746436791742930624}
+--- !u!114 &3343172895715941105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7874530186304523360}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d35307621fb648ef8bfe35ae682fe92a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DrivingParticles
+  player: {fileID: 2589428779798988271}
+  brakeDust: {fileID: 6709522605361826286, guid: d0e80d1d1105f18258e7d0b5e5c6e386, type: 3}
+  closeCallBurst: {fileID: 3528154623321199329, guid: e914c10282a887cfd9e993d68a503c95, type: 3}
+  escapeBurst: {fileID: 1584559190647740467, guid: 4ad7a7a844391f9368b088543eb40b71, type: 3}
