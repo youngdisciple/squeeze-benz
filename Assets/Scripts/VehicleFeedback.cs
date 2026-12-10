@@ -22,11 +22,7 @@ public class VehicleFeedback : MonoBehaviour
     {
         if (!GameManager.Instance.IsRunning) return;
 
-        body.localRotation = Quaternion.Euler(
-            player.Braking ? 2 : 0,
-            0,
-            -player.Steering * 3
-        );
+        body.localRotation = Quaternion.Euler(0f, 0f, -player.Steering * 3f);
 
         foreach (Transform wheel in wheels)
             wheel.Rotate(
