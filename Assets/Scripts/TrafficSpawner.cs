@@ -13,6 +13,7 @@ readonly Queue<TrafficCar> pool = new Queue<TrafficCar>();
 public IReadOnlyList<TrafficCar> ActiveCars => active;
 public int TotalCount => active.Count + pool.Count;
 System.Random random = new System.Random(42);
+readonly System.Random visualRandom = new System.Random(73);
 float nextRow = 100;
 float nextOncoming = 200;
 int corridor = 1;
@@ -64,7 +65,8 @@ int row;
     if (Mathf.Abs(other.Body.position.x - x) < 2 &&
     Mathf.Abs(other.Body.position.z - z) < 24) return;
     TrafficCar car = pool.Count > 0 ? pool.Dequeue() : Instantiate(carPrefab, transform);
-    car.Place(new Vector3(x, 0.55f, z), speed);
+    int style = visualRandom.Next(car.VariantCount);
+    car.Place(new Vector3(x, 0.55f, z), speed, style);
     active.Add(car);
     }
 }

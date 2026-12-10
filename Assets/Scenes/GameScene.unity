@@ -1727,6 +1727,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19baedc58aa8827d29bbf0e49964fcac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  cars:
+  - name: Rustbucket
+    price: 0
+    speed: 4
+    acceleration: 4
+    handling: 1
+    braking: 2
+    traction: 2
+  - name: Bodega
+    price: 180
+    speed: 2
+    acceleration: 2
+    handling: 5
+    braking: 2
+    traction: 2
 --- !u!4 &1477233781
 Transform:
   m_ObjectHideFlags: 0
