@@ -56,6 +56,7 @@ MonoBehaviour:
     handling: 1
     braking: 2
     traction: 2
+    visualPrefab: {fileID: 2132561376493584166, guid: 4961ef6ca0bce3749bf440e35c3e6964, type: 3}
   - name: Bodega
     price: 180
     speed: 2
@@ -63,6 +64,63 @@ MonoBehaviour:
     handling: 5
     braking: 2
     traction: 2
+    visualPrefab: {fileID: 8213010119514680074, guid: 244eb0bf1ea4a3c4987cd2778775c58c, type: 3}
+  - name: Bandwagon
+    price: 260
+    speed: 3
+    acceleration: 1
+    handling: 2
+    braking: 5
+    traction: 4
+    visualPrefab: {fileID: 4653399536152736294, guid: 58ec67da653559e4db56aebb6d16f8f4, type: 3}
+  - name: Neon
+    price: 380
+    speed: 4
+    acceleration: 4
+    handling: 3
+    braking: 3
+    traction: 3
+    visualPrefab: {fileID: 6904598432357244816, guid: d8102e4286cd5fd4a94db47268086963, type: 3}
+  - name: Viper
+    price: 480
+    speed: 4
+    acceleration: 5
+    handling: 3
+    braking: 2
+    traction: 3
+    visualPrefab: {fileID: 4112923502579722986, guid: 219ae209e0d7cdc48bd1e3ce47325502, type: 3}
+  - name: Staticdrift
+    price: 600
+    speed: 3
+    acceleration: 3
+    handling: 5
+    braking: 3
+    traction: 5
+    visualPrefab: {fileID: 4240349907113091328, guid: 1da3c7865741d7a4e9a53ba1c029ff06, type: 3}
+  - name: Nightshift
+    price: 740
+    speed: 4
+    acceleration: 3
+    handling: 4
+    braking: 5
+    traction: 4
+    visualPrefab: {fileID: 8604129591590895816, guid: 2c211a76e167ec84d9fbbc04a8195cef, type: 3}
+  - name: Chromehearts
+    price: 900
+    speed: 5
+    acceleration: 5
+    handling: 4
+    braking: 4
+    traction: 4
+    visualPrefab: {fileID: 789855946641385168, guid: 065c7c7c43305f446bbcd98811d4f397, type: 3}
+  - name: Squeezebenz
+    price: 1200
+    speed: 5
+    acceleration: 5
+    handling: 5
+    braking: 5
+    traction: 5
+    visualPrefab: {fileID: 5761501001585437331, guid: d0be0177b6825a8409c72701d7517a0a, type: 3}
 --- !u!114 &5092875237033409518
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,14 +1,24 @@
-using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
+using UnityEngine;
 
 public class GarageController : MonoBehaviour
 {
     [SerializeField] TMP_Text walletText, messageText;
-    [SerializeField] TMP_Text[] carTexts;
-    [SerializeField] Button[] buyButtons, selectButtons, upgradeButtons;
+    [SerializeField] GarageCard cardPrefab;
+    [SerializeField] RectTransform content;
+    GarageCard[] cards;
 
-    void Start() { Refresh(); }
+    void Start()
+    {
+        int count = GameManager.Instance.CarCount;
+        cards = new GarageCard[count];
+        for (int i = 0; i < count; i++)
+        {
+            cards[i] = Instantiate(cardPrefab, content, false);
+            cards[i].Bind(this, i);
+        }
+        Refresh();
+    }
 
     void Update() { messageText.text = GameManager.Instance.Notice; }
 
@@ -19,18 +29,8 @@ public class GarageController : MonoBehaviour
     void Refresh()
     {
         GameManager game = GameManager.Instance;
-        walletText.text = "Credits: " + game.Wallet;
-        for (int i = 0; i < game.CarCount; i++)
-        {
-            CarProfile car = game.GetCar(i);
-            carTexts[i].text = $"{car.name} / {car.price} credits\n" +
-                $"Speed {car.speed}/5 Acceleration {car.acceleration}/5\n" +
-                $"Handling {car.handling}/5 Braking {car.braking}/5 Traction {car.traction}/5\n" +
-                (game.SelectedCar == i ? "SELECTED" : game.Owns(i) ? "OWNED" : "LOCKED") +
-                (game.HasUpgrade(i) ? " / Acceleration +20%" : "");
-            buyButtons[i].interactable = game.CanBuy(i);
-            selectButtons[i].interactable = game.Owns(i) && game.SelectedCar != i;
-            upgradeButtons[i].interactable = game.CanUpgrade(i);
-        }
+        walletText.text = $"Credits: {game.Wallet}";
+        for (int i = 0; i < cards.Length; i++)
+            cards[i].Refresh(game, i);
     }
 }
