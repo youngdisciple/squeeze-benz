@@ -38,8 +38,8 @@ public class GameManager : MonoBehaviour
 
     //garage - upgrades
     
-    readonly bool[] owned = { true, false };
-    readonly bool[] upgraded = { false, false };
+    bool[] owned;
+    bool[] upgraded;
     public int SelectedCar { get; private set; }
     public int CarCount => cars.Length;
     public CarProfile GetCar(int i) => cars[i];
@@ -58,6 +58,10 @@ public class GameManager : MonoBehaviour
         }
 
         Instance = this;
+        owned = new bool[cars.Length];
+        upgraded = new bool[cars.Length];
+        owned[0] = true;
+        SelectedCar = 0;
         DontDestroyOnLoad(gameObject);
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
@@ -169,12 +173,19 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 1;
     }
 
+    // Lab 10: nine GDD profiles. GameManager.prefab holds the real values (and visual prefabs);
+    // these defaults only matter if a scene uses a GameManager without the prefab.
     [SerializeField] CarProfile[] cars =
     {
-        new CarProfile { name = "Rustbucket", price = 0,
-        speed = 4, acceleration = 4, handling = 1, braking = 2, traction = 2 },
-        new CarProfile { name = "Bodega", price = 180,
-        speed = 2, acceleration = 2, handling = 5, braking = 2, traction = 2 }
+        new CarProfile { name = "Rustbucket", price = 0, speed = 4, acceleration = 4, handling = 1, braking = 2, traction = 2 },
+        new CarProfile { name = "Bodega", price = 180, speed = 2, acceleration = 2, handling = 5, braking = 2, traction = 2 },
+        new CarProfile { name = "Bandwagon", price = 260, speed = 3, acceleration = 1, handling = 2, braking = 5, traction = 4 },
+        new CarProfile { name = "Neon", price = 380, speed = 4, acceleration = 4, handling = 3, braking = 3, traction = 3 },
+        new CarProfile { name = "Viper", price = 480, speed = 4, acceleration = 5, handling = 3, braking = 2, traction = 3 },
+        new CarProfile { name = "Staticdrift", price = 600, speed = 3, acceleration = 3, handling = 5, braking = 3, traction = 5 },
+        new CarProfile { name = "Nightshift", price = 740, speed = 4, acceleration = 3, handling = 4, braking = 5, traction = 4 },
+        new CarProfile { name = "Chromehearts", price = 900, speed = 5, acceleration = 5, handling = 4, braking = 4, traction = 4 },
+        new CarProfile { name = "Squeezebenz", price = 1200, speed = 5, acceleration = 5, handling = 5, braking = 5, traction = 5 }
     };
 
     public void BuyCar(int i)
@@ -199,15 +210,16 @@ public class GameManager : MonoBehaviour
     }
     public void ApplySelectedCar(CarController player)
     {
-        ApplyCar(player, SelectedCar, upgraded[SelectedCar]);
+        ApplyCar(player, SelectedCar, true);
     }
 
-    public void ApplyCar(CarController player, int index, bool applyUpgrade)
+    public void ApplyCar(CarController player, int index, bool useUpgrade)
     {
         CarProfile car = cars[index];
-        float acceleration = (3 + car.acceleration * 1.5f) *
-            (applyUpgrade ? 1.2f : 1);
+        float acceleration = 3 + car.acceleration * 1.5f;
+        if (useUpgrade && upgraded[index]) acceleration *= 1.2f;
         player.Configure(110 + car.speed * 24, acceleration,
             car.handling, 6 + car.braking * 2, 2 + car.traction * 1.1f);
+        player.SetVisual(car.visualPrefab);
     }
 }

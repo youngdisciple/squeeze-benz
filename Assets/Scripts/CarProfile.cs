@@ -11,5 +11,6 @@ public int price;
     [Range(1, 5)] public int handling;
     [Range(1, 5)] public int braking;
     [Range(1, 5)] public int traction;
+    public CarVisual visualPrefab;
     
 }

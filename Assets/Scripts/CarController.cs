@@ -61,4 +61,14 @@ public class CarController : MonoBehaviour
         brakeStrength = braking;
         grip = traction;
     }
+
+    [SerializeField] Transform visualRoot;
+    [SerializeField] VehicleFeedback feedback;
+
+    public void SetVisual(CarVisual prefab)
+    {
+        if (prefab == null) return;
+        CarVisual visual = Instantiate(prefab, visualRoot, false);
+        feedback.Bind(visual);
+    }
 }

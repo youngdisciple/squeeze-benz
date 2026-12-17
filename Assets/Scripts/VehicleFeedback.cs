@@ -10,17 +10,19 @@ public class VehicleFeedback : MonoBehaviour
 
     Material[] lightMaterials;
 
-    void Start()
+    public void Bind(CarVisual visual)
     {
+        body = visual.body;
+        wheels = visual.wheels;
+        brakeLights = visual.brakeLights;
         lightMaterials = new Material[brakeLights.Length];
-
         for (int i = 0; i < brakeLights.Length; i++)
             lightMaterials[i] = brakeLights[i].material;
     }
 
     void Update()
     {
-        if (!GameManager.Instance.IsRunning) return;
+        if (lightMaterials == null || !GameManager.Instance.IsRunning) return;
 
         body.localRotation = Quaternion.Euler(0f, 0f, -player.Steering * 3f);
 
