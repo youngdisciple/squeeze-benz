@@ -3,6 +3,13 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody), typeof(BoxCollider))]
 public class CarController : MonoBehaviour
 {
+    const float KphPerMetrePerSecond = 3.6f;
+    const float CoastingDeceleration = 1.2f;
+    const float AccelerationFractionNearTopSpeed = 0.5f;
+    const float FullSteeringSpeedMps = 12f;
+    const float MinimumYawReferenceSpeedMps = 12f;
+    const float LateralResponseScale = 0.5f;
+
     [SerializeField] float topSpeedKph = 180;
     [SerializeField] float acceleration = 8;
     [SerializeField] float brakeStrength = 10;
@@ -10,7 +17,7 @@ public class CarController : MonoBehaviour
     [SerializeField] float grip = 5;
 
     public Rigidbody Body { get; private set; }
-    public float SpeedKph => Mathf.Max(0, Body.linearVelocity.z) * 3.6f;
+    public float SpeedKph => Mathf.Max(0, Body.linearVelocity.z) * KphPerMetrePerSecond;
     public float Steering { get; private set; }
     public float Throttle { get; private set; }
     public bool Braking { get; private set; }
@@ -38,14 +45,45 @@ public class CarController : MonoBehaviour
     void FixedUpdate()
     {
         if (!GameManager.Instance.IsRunning) return;
-        float speed = Body.linearVelocity.z;
-        float a = Braking ? -brakeStrength : Throttle > 0 ? acceleration : -1.2f;
-        speed = Mathf.Clamp(speed + a * Time.fixedDeltaTime, 0, topSpeedKph / 3.6f);
-        float desiredX = Steering * lateralSpeed * Mathf.Clamp01(speed / 12);
-        float response = 1 - Mathf.Exp(-grip * Time.fixedDeltaTime);
-        float vx = Mathf.Lerp(Body.linearVelocity.x, desiredX, response);
-        Body.linearVelocity = new Vector3(vx, 0, speed);
-        Body.MoveRotation(Quaternion.Euler(0, Mathf.Atan2(vx, Mathf.Max(12, speed)) * Mathf.Rad2Deg, 0));
+        MoveVehicle(Throttle > 0f, Braking, Steering);
+    }
+
+    // Logic from Lab8
+    void MoveVehicle(bool accelerate, bool brake, float turnInput)
+    {
+        float accelInput = (accelerate ? 1f : 0f) - (brake ? 1f : 0f);
+        float step = Time.fixedDeltaTime;
+        Vector3 velocity = Body.linearVelocity;
+
+        float maxSpeed = Mathf.Max(0f, topSpeedKph / KphPerMetrePerSecond);
+        float accelPower = acceleration;
+        float currentSpeed = Mathf.Clamp(velocity.z, 0f, maxSpeed);
+        float accelRampT = maxSpeed > 0f ? currentSpeed / maxSpeed : 0f;
+        float accelRamp = Mathf.Lerp(1f, AccelerationFractionNearTopSpeed, accelRampT * accelRampT);
+        bool isBraking = brake;
+        float finalAcceleration = accelPower * accelRamp;
+
+        float forwardSpeed = currentSpeed;
+        if (isBraking || accelInput == 0f)
+        {
+            float deceleration = isBraking ? brakeStrength : CoastingDeceleration;
+            forwardSpeed = Mathf.MoveTowards(currentSpeed, 0f, deceleration * step);
+        }
+        else if (currentSpeed < maxSpeed)
+        {
+            forwardSpeed = Mathf.Min(maxSpeed, currentSpeed + finalAcceleration * step);
+        }
+
+        float steeringStrength = Mathf.Clamp01(forwardSpeed / FullSteeringSpeedMps);
+        float targetSidewaysSpeed = turnInput * lateralSpeed * steeringStrength;
+        float sidewaysAcceleration = lateralSpeed * grip * LateralResponseScale;
+        float sidewaysSpeed = Mathf.MoveTowards(velocity.x, targetSidewaysSpeed, sidewaysAcceleration * step);
+        Vector3 newVelocity = new Vector3(sidewaysSpeed, 0f, forwardSpeed);
+        Body.linearVelocity = newVelocity;
+
+        float yawReferenceSpeed = Mathf.Max(MinimumYawReferenceSpeedMps, forwardSpeed);
+        float yaw = Mathf.Atan2(sidewaysSpeed, yawReferenceSpeed) * Mathf.Rad2Deg;
+        Body.MoveRotation(Quaternion.Euler(0f, yaw, 0f));
     }
 
     void OnCollisionEnter(Collision collision)
